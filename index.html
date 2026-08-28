@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUXXOR — Bioskop Digital Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0a0d;
+    --bg-soft: #121218;
+    --surface: #18171e;
+    --surface-2: #1f1e26;
+    --line: #2a2933;
+    --text: #f3efe6;
+    --text-dim: #a9a6b5;
+    --gold: #d8ab5c;
+    --wine: #9c2b32;
+    --wine-bright: #c8393f;
+    --teal: #4fb3bf;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Work Sans', sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  h1,h2,h3, .display{
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing: 0.04em;
+  }
+  ::selection{ background: var(--wine-bright); color:#fff; }
+
+  /* film-strip divider — signature element */
+  .filmstrip{
+    height:14px;
+    background-repeat: repeat-x;
+    background-size: 22px 14px;
+    background-image:
+      radial-gradient(circle at 5px 7px, var(--bg) 3.2px, transparent 3.3px),
+      radial-gradient(circle at 17px 7px, var(--bg) 3.2px, transparent 3.3px),
+      linear-gradient(var(--gold), var(--gold));
+    opacity:0.9;
+  }
+
+  /* ---------- LOGIN SCREEN ---------- */
+  #login-screen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding: 24px;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, rgba(156,43,50,0.35), transparent 60%),
+      linear-gradient(180deg, #0a0a0d 0%, #060608 100%);
+  }
+  #login-screen::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+  }
+
+  /* ---------- PILIH PROFIL ---------- */
+  #profile-screen{
+    display:none;
+    min-height:100vh;
+    align-items:center; justify-content:center; flex-direction:column;
+    background: linear-gradient(180deg, #0a0a0d 0%, #060608 100%);
+    padding:24px;
+  }
+  .profile-wrap{ text-align:center; }
+  .profile-heading{ font-size:30px; margin-bottom:6px; }
+  .profile-grid{ display:flex; gap:28px; justify-content:center; flex-wrap:wrap; margin-top:32px; }
+  .profile-tile{ display:flex; flex-direction:column; align-items:center; gap:12px; cursor:pointer; }
+  .profile-avatar{
+    width:96px; height:96px; border-radius:12px;
+    background: linear-gradient(135deg, var(--gold), var(--wine-bright));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue', sans-serif; font-size:40px; color:#1a1206;
+    outline:3px solid transparent; transition: outline-color .15s;
+  }
+  .profile-tile:hover .profile-avatar{ outline-color:#fff; }
+  .profile-tile.add{ cursor:not-allowed; opacity:0.55; }
+  .profile-tile.add .profile-avatar{
+    background:transparent; border:2px dashed var(--line); color:var(--text-dim); font-size:32px;
+  }
+  .profile-tile.add:hover .profile-avatar{ outline-color: transparent; }
+  .profile-name{ font-size:14px; color:var(--text-dim); text-transform:capitalize; }
+  .brand{
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom: 28px;
+  }
+  .luxxor-logo{
+    display:inline-flex;
+    align-items:center;
+    font-family:'Poppins', sans-serif;
+    font-weight:800;
+    line-height:1;
+    color: var(--text);
+    white-space:nowrap;
+  }
+  .luxxor-logo .lx-x{
+    display:inline-block;
+    font-size:1.9em;
+    color: var(--gold);
+    margin: 0 -0.09em;
+    position:relative;
+    top:0.01em;
+  }
+
+  .ticket{
+    width:100%; max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    position:relative;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,0.7);
+    overflow:hidden;
+  }
+  .ticket-notch{
+    position:absolute; width:26px; height:26px; background: var(--bg);
+    border-radius:50%; top:50%; transform:translateY(-50%);
+  }
+  .ticket-notch.left{ left:-13px; }
+  .ticket-notch.right{ right:-13px; }
+  .ticket-top{ padding: 34px 32px 22px; }
+  .ticket-top .eyebrow{
+    color: var(--gold); font-size:12px; letter-spacing:0.18em; text-transform:uppercase;
+    font-weight:600; margin-bottom:6px; display:block;
+  }
+  .ticket-top h1{ font-size:28px; line-height:1.15; margin-bottom:6px; }
+  .ticket-top p{ color: var(--text-dim); font-size:14px; }
+
+  .ticket-perf{
+    border-top: 2px dashed var(--line);
+    position:relative;
+  }
+
+  form{ padding: 24px 32px 32px; display:flex; flex-direction:column; gap:16px; }
+  .field label{
+    display:block; font-size:12px; color:var(--text-dim); text-transform:uppercase;
+    letter-spacing:0.08em; margin-bottom:6px; font-weight:600;
+  }
+  .field input{
+    width:100%; background: var(--bg-soft); border:1px solid var(--line);
+    color:var(--text); padding:12px 14px; border-radius:8px; font-size:15px;
+    font-family:'Work Sans',sans-serif;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus{
+    outline:none; border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(216,171,92,0.15);
+  }
+  .btn-primary{
+    margin-top:6px;
+    background: linear-gradient(180deg, var(--wine-bright), var(--wine));
+    color:#fff; border:none; padding:13px 18px; border-radius:8px;
+    font-size:15px; font-weight:700; letter-spacing:0.03em; cursor:pointer;
+    transition: transform .12s, box-shadow .12s, filter .12s;
+    box-shadow: 0 10px 24px -10px rgba(200,57,63,0.6);
+  }
+  .btn-primary:hover{ filter:brightness(1.08); transform: translateY(-1px); }
+  .btn-primary:active{ transform: translateY(0); }
+
+  .error-msg{
+    color:#ff8a8a; font-size:13px; background: rgba(200,57,63,0.12);
+    border:1px solid rgba(200,57,63,0.35); padding:9px 12px; border-radius:8px;
+    display:none;
+  }
+  .error-msg.show{ display:block; }
+
+  .ticket-foot{
+    text-align:center; padding: 0 32px 26px; color: var(--text-dim); font-size:12px;
+  }
+
+  /* ---------- APP SCREEN ---------- */
+  #app-screen{ display:none; }
+
+  .navbar{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; flex-direction:column;
+    padding: 16px 44px 14px;
+    background: linear-gradient(180deg, rgba(6,6,8,0.92), transparent);
+    transition: background .25s;
+  }
+  .navbar.scrolled{ background: rgba(8,8,10,0.92); backdrop-filter: blur(6px); border-bottom:1px solid var(--line); }
+  .navbar-top{ display:flex; align-items:center; justify-content:space-between; }
+  .navbar-secondary{
+    display:flex; align-items:center; gap:24px;
+    margin-top:14px; padding-top:12px;
+    border-top:1px solid var(--line);
+  }
+  .nav-primary{ display:flex; gap:22px; list-style:none; padding-right:24px; border-right:1px solid var(--line); }
+  .nav-primary li{ font-size:14px; color:var(--text-dim); cursor:pointer; transition:color .15s; white-space:nowrap; }
+  .nav-primary li.active{ color:var(--text); font-weight:600; }
+  .nav-primary li:hover{ color: var(--gold); }
+  .nav-links{ display:flex; gap:22px; list-style:none; }
+  .nav-links li{ font-size:14px; color:var(--text-dim); cursor:default; white-space:nowrap; }
+  .nav-links li.active{ color:var(--text); font-weight:600; }
+  .nav-right{ display:flex; align-items:center; gap:18px; }
+  .user-chip{ font-size:13px; color:var(--text-dim); }
+  .user-chip strong{ color:var(--gold); }
+  .btn-logout{
+    background:transparent; border:1px solid var(--line); color:var(--text-dim);
+    padding:7px 14px; border-radius:6px; font-size:13px; cursor:pointer;
+    font-family:'Work Sans',sans-serif;
+    transition: all .15s;
+  }
+  .btn-logout:hover{ border-color: var(--wine-bright); color:#fff; }
+
+  .hero{
+    position:relative; height: 88vh; min-height:520px;
+    display:flex; align-items:flex-end;
+    background-size: cover; background-position: center 22%;
+  }
+  .hero::after{
+    content:""; position:absolute; inset:0;
+    background:
+      linear-gradient(0deg, var(--bg) 2%, rgba(10,10,13,0.15) 42%, rgba(10,10,13,0.65) 100%),
+      linear-gradient(90deg, rgba(10,10,13,0.85) 0%, rgba(10,10,13,0.15) 55%);
+  }
+  .hero-content{ position:relative; z-index:2; padding: 0 44px 64px; max-width:640px; }
+  .hero-badge{
+    display:inline-flex; align-items:center; gap:8px;
+    color: var(--gold); font-size:12px; letter-spacing:0.16em; text-transform:uppercase;
+    font-weight:700; margin-bottom:14px;
+  }
+  .hero-content h1{ font-size: 68px; line-height:0.98; margin-bottom:16px; }
+  .hero-meta{ display:flex; gap:14px; align-items:center; color:var(--text-dim); font-size:14px; margin-bottom:16px; }
+  .hero-meta .tag{ border:1px solid var(--line); padding:2px 8px; border-radius:4px; font-size:12px; }
+  .hero-desc{ color: var(--text-dim); font-size:15px; line-height:1.6; margin-bottom:26px; max-width:520px; }
+  .hero-actions{ display:flex; gap:12px; }
+  .btn-play{
+    display:flex; align-items:center; gap:10px;
+    background: var(--text); color:#111; border:none;
+    padding:13px 26px; border-radius:6px; font-weight:700; font-size:15px; cursor:pointer;
+    font-family:'Work Sans',sans-serif;
+    transition: filter .15s;
+  }
+  .btn-play:hover{ filter:brightness(0.9); }
+  .btn-info{
+    display:flex; align-items:center; gap:10px;
+    background: rgba(255,255,255,0.1); color:var(--text); border:1px solid rgba(255,255,255,0.25);
+    padding:13px 22px; border-radius:6px; font-weight:600; font-size:15px; cursor:pointer;
+    font-family:'Work Sans',sans-serif;
+    backdrop-filter: blur(4px);
+  }
+
+  main{ position:relative; z-index:2; padding-bottom:80px; }
+  .row{ padding: 30px 44px 6px; }
+
+  .search-wrap{ padding: 26px 44px 30px; }
+  .search-box{
+    position:relative;
+    display:flex; align-items:center; gap:10px;
+    background: var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding: 12px 16px; max-width:480px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search-box:focus-within{ border-color: var(--gold); box-shadow: 0 0 0 3px rgba(216,171,92,0.15); }
+  .search-icon{ font-size:15px; opacity:0.7; flex-shrink:0; }
+  .search-box input{
+    flex:1; min-width:0; background:transparent; border:none; outline:none;
+    color: var(--text); font-size:14.5px; font-family:'Work Sans',sans-serif;
+    position:relative; z-index:2;
+  }
+  .search-hint{
+    position:absolute; left:41px; top:50%; transform:translateY(-50%);
+    color: var(--text-dim); font-size:14.5px; pointer-events:none;
+    transition: opacity .35s ease; z-index:1;
+  }
+  .search-history{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; max-width:640px; }
+  .history-chip{
+    background: transparent; border:1px solid var(--line); color:var(--text-dim);
+    padding:5px 13px; border-radius:16px; font-size:12.5px; font-family:'Work Sans',sans-serif;
+    cursor:pointer; transition: all .15s; white-space:nowrap;
+  }
+  .history-chip:hover{ border-color: var(--gold); color:var(--text); }
+  .history-chip::before{ content:"↺ "; opacity:0.6; }
+
+  .row-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; }
+  .row-head h2{ font-size:22px; color:var(--text); }
+  .row-dynamic .row-head h2{
+    font-family:'Poppins', sans-serif;
+    font-weight:800;
+    font-size:19px;
+    letter-spacing:0.01em;
+    background: linear-gradient(90deg, var(--gold), var(--wine-bright));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    display:flex; align-items:center; gap:8px;
+  }
+  .row-dynamic-icon{ font-size:18px; -webkit-text-fill-color: initial; }
+  .row-dynamic .row-track{ padding-bottom:16px; }
+  .row-dynamic .row-track::-webkit-scrollbar-thumb{ background: var(--gold); }
+  .row-head span{ font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.1em; }
+  .row-track{
+    display:flex; gap:14px; overflow-x:auto; padding-bottom:10px;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  .row-track::-webkit-scrollbar{ height:6px; }
+  .row-track::-webkit-scrollbar-thumb{ background: var(--line); border-radius:3px; }
+
+  .card{
+    flex: 0 0 240px; cursor:pointer; position:relative;
+    border-radius:8px; overflow:hidden; background:var(--surface);
+    border: 1px solid var(--line);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s;
+  }
+  .card:hover{ transform: translateY(-6px) scale(1.02); box-shadow: 0 22px 40px -16px rgba(0,0,0,0.7); border-color:var(--gold); z-index:3; }
+  .card img{ width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:#111; }
+  .badge-new{
+    position:absolute; top:8px; left:8px; z-index:2;
+    background: var(--wine-bright); color:#fff; font-size:10.5px; font-weight:700;
+    letter-spacing:0.05em; padding:3px 7px; border-radius:4px;
+  }
+  .card-match{ color:#6fcf7a; font-size:12px; font-weight:600; }
+  .card-info .card-match{ display:block; }
+  .card .card-fallback{
+    width:100%; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:14px;
+    background: linear-gradient(135deg, rgba(79,179,191,0.28), rgba(10,10,13,0.95));
+    color: var(--teal); font-family:'Bebas Neue', sans-serif; font-size:19px; letter-spacing:0.03em; line-height:1.15;
+  }
+  .card-info{ padding:10px 12px 14px; display:flex; flex-direction:column; gap:4px; }
+  .card-info h3{
+    font-size:14.5px; font-family:'Work Sans',sans-serif; font-weight:600;
+    line-height:1.25;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .card-info p{
+    font-size:12px; color:var(--text-dim);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .card-play{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background: rgba(0,0,0,0.0); opacity:0; transition: opacity .2s, background .2s;
+  }
+  .card:hover .card-play{ opacity:1; background: rgba(0,0,0,0.28); }
+  .card-play .circle{
+    width:44px; height:44px; border-radius:50%; background: rgba(216,171,92,0.9);
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  footer{ padding: 40px 44px; border-top:1px solid var(--line); color:var(--text-dim); font-size:12.5px; }
+  .copyright-line{ margin-top:14px; padding-top:14px; border-top:1px solid var(--line); font-size:11.5px; color:var(--text-dim); opacity:0.85; }
+
+  /* ---------- HALAMAN ANIME (nuansa Jepang + sakura) ---------- */
+  #anime-view, #anime-detail-screen{
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 0%, rgba(255,138,178,0.16), transparent 55%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(216,171,92,0.12), transparent 55%),
+      linear-gradient(180deg, #1a0f2e 0%, #2a1338 35%, #4a1942 65%, #7a2f4a 100%);
+    min-height:100vh;
+    position:relative;
+    overflow:hidden;
+  }
+  .sakura-layer{
+    position:fixed; inset:0; z-index:1;
+    pointer-events:none; overflow:hidden;
+  }
+  .petal{
+    position:absolute; top:-40px;
+    animation-name: sakura-fall; animation-timing-function: linear; animation-iteration-count: infinite;
+    filter: drop-shadow(0 0 3px rgba(255,143,171,0.4));
+  }
+  @keyframes sakura-fall{
+    0%   { transform: translateY(-10vh) translateX(0) rotate(0deg); }
+    50%  { transform: translateY(50vh) translateX(24px) rotate(180deg); }
+    100% { transform: translateY(112vh) translateX(-18px) rotate(360deg); }
+  }
+  .anime-banner{
+    position:relative; z-index:2;
+    padding: 120px 44px 34px;
+    background:
+      radial-gradient(ellipse 80% 80% at 50% -20%, rgba(255,143,171,0.22), transparent 60%);
+    border-bottom:1px solid rgba(255,143,171,0.22);
+  }
+  .anime-torii{ font-size:34px; margin-bottom:6px; display:block; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4)); }
+  .anime-eyebrow{
+    color: #ffb3c8; font-size:12px; letter-spacing:0.16em; text-transform:uppercase;
+    font-weight:700; margin-bottom:8px; display:block;
+  }
+  .anime-banner-content h1{ font-size:44px; margin-bottom:8px; color:#fff; }
+  .anime-banner-content p{ color:#e9cdd8; font-size:14.5px; max-width:520px; }
+  .anime-grid, .browse-grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap:16px; padding: 4px 0 10px;
+    position:relative; z-index:2;
+  }
+  #anime-view .row, #anime-detail-screen .detail-body, #anime-detail-screen #detail-related-wrap{ position:relative; z-index:2; }
+  #anime-view .row-head h2, #anime-detail-screen .detail-body h1{ color:#fff; }
+  .tag-anime{ border-color: rgba(255,143,171,0.55) !important; color: #ffb3c8; }
+  #anime-view .card, #anime-detail-screen .card{ background: rgba(24,20,30,0.75); border-color: rgba(255,143,171,0.2); }
+  .anime-card{ border-width:1.5px; }
+  .anime-card::before{
+    content:""; display:block; height:4px; width:100%;
+    background: linear-gradient(90deg, var(--accent-a, #ff6fa5), var(--accent-b, #7b5cff));
+  }
+  .anime-card:hover{
+    border-color: var(--accent-a, #ff6fa5) !important;
+    box-shadow: 0 22px 40px -16px rgba(0,0,0,0.7), 0 0 18px -2px var(--accent-a, #ff6fa5);
+  }
+  .anime-card .card-play .circle{ background: linear-gradient(135deg, var(--accent-a, #ff6fa5), var(--accent-b, #7b5cff)); }
+  #anime-view .card:hover, #anime-detail-screen .card:hover{ border-color:#ffb3c8; }
+  #anime-detail-screen .detail-desc{ color:#e9cdd8; }
+  #anime-detail-screen .detail-meta{ color:#e9cdd8; }
+  #anime-detail-screen .detail-back{ z-index:20; }
+  #anime-detail-screen .detail-video{ position:relative; z-index:2; }
+
+
+  @media (max-width: 720px){
+    .anime-banner{ padding:96px 20px 26px; }
+    .anime-banner-content h1{ font-size:32px; }
+    .anime-grid, .browse-grid{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+  }
+  footer .luxxor-logo{ display:block; }
+
+  /* ---------- HALAMAN DETAIL FILM & ANIME ---------- */
+  #detail-screen, #anime-detail-screen{
+    display:none;
+    min-height:100vh;
+    background: var(--bg);
+  }
+  .detail-video{
+    position:relative; width:100%;
+    aspect-ratio:16/9;
+    max-height:78vh;
+    background:#000;
+    transition: max-height .25s ease;
+  }
+  .detail-video.theater{
+    position:fixed; inset:0; z-index:500;
+    width:100vw; height:100vh; max-height:none; aspect-ratio:unset;
+  }
+  body.video-expanded{ overflow:hidden; }
+  .detail-video iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .expand-btn{
+    position:absolute; top:14px; right:14px; z-index:6;
+    display:flex; align-items:center; gap:7px;
+    background: rgba(10,10,13,0.78); color:#fff; border:1px solid rgba(255,255,255,0.18);
+    padding:8px 14px; border-radius:22px; font-size:13.5px; font-weight:600; cursor:pointer;
+    font-family:'Work Sans',sans-serif;
+    backdrop-filter: blur(6px);
+    transition: background .15s;
+  }
+  .expand-btn:hover{ background: rgba(200,57,63,0.85); }
+  .detail-back{
+    position:fixed; top:18px; left:18px; z-index:20;
+    display:flex; align-items:center; gap:8px;
+    background: rgba(10,10,13,0.8); color:#fff; border:1px solid rgba(255,255,255,0.15);
+    padding:9px 16px; border-radius:24px; font-size:14px; font-weight:600; cursor:pointer;
+    font-family:'Work Sans',sans-serif;
+    backdrop-filter: blur(6px);
+    transition: background .15s;
+  }
+  .detail-back:hover{ background: rgba(200,57,63,0.85); }
+  .detail-body{ padding: 34px 44px 10px; max-width: 880px; }
+  .detail-body h1{ font-size:42px; line-height:1.02; margin-bottom:14px; }
+  .detail-meta{ display:flex; gap:10px; align-items:center; color:var(--text-dim); font-size:14px; margin-bottom:18px; }
+  .detail-meta .tag{ border:1px solid var(--line); padding:3px 9px; border-radius:4px; font-size:12.5px; }
+  .detail-desc{ color:var(--text-dim); font-size:15.5px; line-height:1.7; }
+  .detail-actions{ margin-top:20px; }
+  .detail-actions .btn-info{ padding:11px 22px; }
+  #detail-related-wrap{ padding-top:26px; padding-bottom:60px; }
+
+  @media (max-width: 720px){
+    .detail-body{ padding:26px 20px 4px; }
+    .detail-body h1{ font-size:30px; }
+    .detail-back{ top:12px; left:12px; padding:7px 13px; font-size:13px; }
+  }
+
+  @media (max-width: 720px){
+    .navbar{ padding:14px 18px; }
+    .nav-links{ display:none; }
+    .nav-primary{ gap:14px; }
+    .nav-primary li{ font-size:13px; }
+    .hero{ height:76vh; }
+    .hero-content{ padding:0 20px 44px; }
+    .hero-content h1{ font-size:42px; }
+    .row{ padding: 24px 18px 4px; }
+    .search-wrap{ padding:16px 18px 0; }
+    .search-box{ max-width:none; }
+    .card{ flex-basis:170px; }
+    footer{ padding:30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= LOGIN ================= -->
+  <section id="login-screen">
+    <div style="width:100%; max-width:400px;">
+      <div class="brand">
+        <div class="luxxor-logo" style="font-size:34px;">LU<span class="lx-x">X</span>OR</div>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-notch left"></span>
+        <span class="ticket-notch right"></span>
+        <div class="ticket-top">
+          <span class="eyebrow">Akses Anggota</span>
+          <h1>Masuk untuk mulai menonton</h1>
+          <p>Masukkan username dan password keanggotaan Anda.</p>
+        </div>
+        <div class="ticket-perf"></div>
+        <form id="login-form">
+          <div class="field">
+            <label for="username">Username</label>
+            <input type="text" id="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="mis. dexbug" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" autocomplete="current-password" placeholder="••••••" required>
+          </div>
+          <div id="error-msg" class="error-msg">Username atau password salah. Coba lagi.</div>
+          <button type="submit" class="btn-primary">Masuk &amp; Tonton</button>
+        </form>
+        <div class="ticket-foot">Khusus anggota terdaftar · LUXXOR Premium</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PILIH PROFIL ================= -->
+  <section id="profile-screen">
+    <div class="profile-wrap">
+      <div class="luxxor-logo" style="font-size:30px; justify-content:center; margin-bottom:38px;">LU<span class="lx-x">X</span>OR</div>
+      <h1 class="profile-heading">Siapa yang nonton?</h1>
+      <div class="profile-grid">
+        <div class="profile-tile" id="profile-tile-main">
+          <div class="profile-avatar" id="profile-avatar-letter"></div>
+          <span class="profile-name" id="profile-username-label"></span>
+        </div>
+        <div class="profile-tile add" title="Multi-profil butuh backend/server — belum tersedia di versi ini">
+          <div class="profile-avatar">+</div>
+          <span class="profile-name">Tambah Profil</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APP ================= -->
+  <section id="app-screen">
+    <nav class="navbar" id="navbar">
+      <div class="navbar-top">
+        <div class="brand" style="margin:0;">
+          <div class="luxxor-logo" style="font-size:22px;">LU<span class="lx-x">X</span>OR</div>
+        </div>
+        <div class="nav-right">
+          <span class="user-chip">Anggota: <strong id="user-label"></strong></span>
+          <button class="btn-logout" id="logout-btn">Keluar</button>
+        </div>
+      </div>
+      <div class="navbar-secondary">
+        <ul class="nav-primary">
+          <li class="active" id="nav-home">Beranda</li>
+          <li id="nav-anime">Anime</li>
+        </ul>
+        <ul class="nav-links">
+          <li>Horor Indonesia</li>
+          <li>Komedi Indonesia</li>
+          <li>Klasik Horor</li>
+          <li>Komedi &amp; Romansa</li>
+          <li>Keluarga</li>
+        </ul>
+      </div>
+    </nav>
+
+    <div id="home-view">
+      <div class="hero" id="hero">
+        <div class="hero-content">
+          <div class="hero-badge">▶ Unggulan Minggu Ini</div>
+          <h1 id="hero-title"></h1>
+          <div class="hero-meta">
+            <span id="hero-year"></span>
+            <span class="tag" id="hero-genre"></span>
+            <span class="tag">Domain Publik</span>
+          </div>
+          <p class="hero-desc" id="hero-desc"></p>
+          <div class="hero-actions">
+            <button class="btn-play" id="hero-play">▶ Putar</button>
+            <button class="btn-info" id="hero-info">ⓘ Info Selengkapnya</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <span class="search-hint" id="search-hint"></span>
+        </div>
+        <div class="search-history" id="search-history"></div>
+      </div>
+
+      <main id="rows">
+        <div id="dynamic-rows"></div>
+      </main>
+
+      <div class="row" id="flat-grid-wrap" style="display:none;">
+        <div class="row-head"><h2 id="flat-grid-title">Semua Judul</h2><span id="flat-grid-count"></span></div>
+        <div class="browse-grid" id="flat-grid"></div>
+      </div>
+    </div>
+
+    <div id="anime-view" style="display:none;">
+      <div class="sakura-layer" id="sakura-layer-view"></div>
+      <div class="anime-banner">
+        <div class="anime-banner-content">
+          <span class="anime-torii">⛩️</span>
+          <span class="anime-eyebrow">Koleksi</span>
+          <h1>Anime</h1>
+          <p>Playlist episode dari channel berlisensi resmi — tonton berurutan tanpa keluar halaman.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-head"><h2>Semua Judul</h2><span id="anime-count"></span></div>
+        <div class="anime-grid" id="anime-grid"></div>
+      </div>
+    </div>
+
+    <footer>
+      <span class="luxxor-logo" style="font-size:20px; margin-bottom:10px;">LU<span class="lx-x">X</span>OR</span>
+      Semua judul pada katalog ini bersumber dari YouTube dan berstatus domain publik, bebas hak cipta, atau diunggah oleh channel berlisensi resmi.
+      Pemutaran dilakukan melalui pemutar tertanam resmi YouTube — LUXXOR tidak meng-hosting berkas video apa pun.
+      <div class="copyright-line">© 2026 LUXXOR. Seluruh hak cipta konten tetap menjadi milik pemegang hak masing-masing.</div>
+    </footer>
+  </section>
+
+  <!-- ================= HALAMAN DETAIL ANIME ================= -->
+  <section id="anime-detail-screen">
+    <div class="sakura-layer" id="sakura-layer-detail"></div>
+    <button class="detail-back" id="anime-detail-back">← Kembali</button>
+    <div class="detail-video" id="anime-detail-video">
+    <button class="expand-btn" id="anime-expand-btn">⛶</button>
+      <div id="anime-iframe-slot"></div>
+    </div>
+    <div class="detail-body">
+      <h1 id="anime-detail-title"></h1>
+      <div class="detail-meta">
+        <span id="anime-detail-year"></span>
+        <span class="tag tag-anime" id="anime-detail-genre"></span>
+        <span id="anime-detail-episodes" class="tag tag-anime"></span>
+        <span class="card-match" id="anime-detail-match"></span>
+      </div>
+      <p class="detail-desc" id="anime-detail-desc"></p>
+      <div class="detail-actions">
+        <button class="btn-info" id="anime-mylist-btn">+ Tambah ke Daftarku</button>
+      </div>
+    </div>
+  </section>  <section id="detail-screen">
+    <button class="detail-back" id="detail-back">← Kembali</button>
+    <div class="detail-video" id="detail-video">
+      <button class="expand-btn" id="expand-btn">⛶</button>
+      <div id="detail-iframe-slot"></div>
+    </div>
+    <div class="detail-body">
+      <h1 id="detail-title"></h1>
+      <div class="detail-meta">
+        <span id="detail-year"></span>
+        <span class="tag" id="detail-genre"></span>
+        <span class="card-match" id="detail-match"></span>
+      </div>
+      <p class="detail-desc" id="detail-desc"></p>
+      <div class="detail-actions">
+        <button class="btn-info" id="mylist-btn">+ Tambah ke Daftarku</button>
+      </div>
+    </div>
+    <div class="row" id="detail-related-wrap">
+      <div class="row-head"><h2>Judul Serupa</h2></div>
+      <div class="row-track" id="detail-related"></div>
+    </div>
+  </section>
+
+<script>
+  // ---------- AKUN ANGGOTA ----------
+  // Password disimpan sebagai hash SHA-256 dari "username:password" (bukan teks polos).
+  // Catatan: ini tanpa server, jadi bukan keamanan sungguhan — cuma menghindari
+  // password kelihatan mentah kalau ada yang buka kode sumbernya.
+  const USERS = [
+    { u: "dexbug", hash: "2a3809f22002a244ccca8e4bf49f595d179e408508835bcdac50c3e58b117661" },
+    { u: "xdsff",  hash: "1e970a9c241566006c432cb7f81d75e7b89d6642c7c9a0830f663fae500bb8d3" },
+    { u: "cvkrj",  hash: "6bc40ac81534b60f510e3f2aafa140fe7b7d1b12c7f048f19310fcd4570677d1" },
+    { u: "tkrnt",  hash: "a92c968cf788559995810f2fc724a6973f8e54f8bda487fe2c3e93b9f95d6812" },
+    { u: "ggtkn",  hash: "0ee8c512e8267a96e7500827555e95bf23c5dd757fabe67a6c41f0588e31b62b" },
+  ];
+
+  async function sha256Hex(str) {
+    const enc = new TextEncoder().encode(str);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  // ---------- KATALOG FILM ----------
+  // youtubeId diambil dari video YouTube berstatus domain publik.
+  // Untuk menambah film baru: tambahkan objek baru dengan youtubeId video YouTube pilihan Anda.
+  const MOVIES = [
+    {
+      id: "notld",
+      title: "Night of the Living Dead",
+      year: 1968,
+      genre: "Horor",
+      duration: 96,
+      youtubeId: "rJ8DsFLWlbM",
+      desc: "Sekelompok orang asing berlindung di sebuah rumah pertanian terpencil di Pennsylvania saat mayat-mayat di sekitar mereka bangkit kembali dan mulai menyerang. Film horor independen karya George A. Romero ini menjadi tonggak awal genre zombie modern."
+    },
+    {
+      id: "charade",
+      title: "Charade",
+      year: 1963,
+      genre: "Thriller Romantis",
+      duration: 113,
+      youtubeId: "VTeVIpBLVfg",
+      desc: "Seorang wanita di Paris diburu oleh beberapa pria misterius yang menginginkan harta suaminya yang baru saja tewas. Dibintangi Cary Grant dan Audrey Hepburn, film ini memadukan intrik, komedi, dan romansa dengan latar kota Paris yang elegan."
+    },
+    {
+      id: "hisgirlfriday",
+      title: "His Girl Friday",
+      year: 1940,
+      genre: "Komedi",
+      duration: 92,
+      youtubeId: "thL_F4yYuCg",
+      desc: "Seorang editor surat kabar berusaha dengan segala cara menggagalkan rencana pernikahan mantan istrinya yang juga reporter andalannya. Komedi cepat dan penuh dialog tajam ini disutradarai oleh Howard Hawks."
+    },
+    {
+      id: "plan9",
+      title: "Plan 9 from Outer Space",
+      year: 1959,
+      genre: "Fiksi Ilmiah",
+      duration: 79,
+      youtubeId: "t75ZPvWeB4o",
+      desc: "Alien berupaya menghentikan umat manusia dengan membangkitkan orang-orang mati sebagai bagian dari 'Plan 9'. Dikenal sebagai salah satu film kultus paling ikonik, garapan Ed Wood ini menjadi favorit penggemar film cult klasik."
+    },
+    {
+      id: "christmascarol",
+      title: "A Christmas Carol",
+      year: 1938,
+      genre: "Keluarga & Drama",
+      duration: 69,
+      youtubeId: "Hx5fR2fMmpE",
+      desc: "Ebenezer Scrooge, seorang lelaki tua yang kikir, dikunjungi oleh tiga roh pada malam Natal yang menunjukkan masa lalu, masa kini, dan masa depannya. Adaptasi klasik dari novela karya Charles Dickens ini penuh kehangatan musim liburan."
+    },
+    // ===== HOROR INDONESIA (ditambahkan dari link yang dikirim user) =====
+    { id: "horid-1", title: "Dosen Ghaib: Sudah Malam atau Sudah Tahu", year: 2024, genre: "Horor Indonesia", youtubeId: "pPQ-jnWie6c", desc: "Diangkat dari kisah viral di kalangan mahasiswa, film ini mengikuti empat mahasiswa yang gagal dalam mata kuliah dosen killer bernama Pak Bakti dan terpaksa mengikuti kelas semester pendek. Suasana kelas yang semula biasa saja berubah mencekam ketika teror demi teror muncul dan mengungkap sisi gaib dari sang dosen." },
+    { id: "horid-2", title: "Kemah Terlarang", year: 2024, genre: "Horor Indonesia", youtubeId: "uNmil-rW2zM", desc: "Diangkat dari kisah nyata perkemahan Pramuka di Jogja tahun 2016, seorang siswi bernama Rini mengikuti kegiatan berkemah di hutan Wana Alus meski sempat dilarang oleh sesepuh kampung. Malam pementasan drama berubah menjadi malapetaka ketika Rini kerasukan roh yang ia perankan dan memicu kesurupan massal di antara peserta lainnya." },
+    { id: "horid-3", title: "Gunung Kawi: Pesugihan Pintas untuk Kaya", year: 2025, genre: "Horor Indonesia", youtubeId: "d7vFnyuw_R8", desc: "Film horor komedi ini mengangkat kisah ritual pesugihan di Gunung Kawi, tempat sejumlah orang nekat membuat perjanjian gaib demi kekayaan instan. Balutan komedi membuat kisah mistis dan menegangkan ini terasa menghibur sekaligus mengundang tawa." },
+    { id: "horid-4", title: "Bangku Kosong: Ujian Terakhir", year: 2024, genre: "Horor Indonesia", youtubeId: "0nN_mbRmacc", desc: "Sebuah bangku kosong di kelas dipercaya membawa kutukan bagi siapa pun yang duduk di sana, dan teror pun dimulai saat para siswa menghadapi ujian terakhir mereka. Kejadian aneh yang tak bisa dijelaskan membuat suasana sekolah perlahan berubah mencekam." },
+    { id: "horid-5", title: "Dosa Musyrik", year: 2024, genre: "Horor Indonesia", youtubeId: "GIAAP3kJMoA", desc: "Nugie yang terdesak utang nekat mencuri keris keramat milik seorang dukun sakti bernama Mbah Narto. Akibat perbuatannya, ia dan orang-orang di sekitarnya diteror oleh entitas gaib bernama Ni Larapati." },
+    { id: "horid-6", title: "Pasar Setan", year: 2024, genre: "Horor Indonesia", youtubeId: "PZcmg3-FP6w", desc: "Kisah horor tentang teror yang muncul di sebuah pasar yang dipercaya angker dan dihuni sosok-sosok gaib. Suasana mencekam menghantui siapa pun yang nekat melintas di sana." },
+    { id: "horid-8", title: "Angkara Murka", year: 2025, genre: "Horor Indonesia", youtubeId: "bi-NWkqZY_o", desc: "Film ini menghadirkan teror supranatural dan kekuatan jahat yang mengancam sekelompok orang akibat sebuah tumbal proyek. Atmosfer gelap dan misteri mendalam menjadikan kisah ini mencekam dari awal hingga akhir." },
+    { id: "horid-9", title: "Vina: Sebelum 7 Hari", year: 2024, genre: "Horor Indonesia", youtubeId: "bjwuAp9X5Qk", desc: "Diangkat dari kasus pembunuhan tragis di Cirebon tahun 2016, film ini mengisahkan Vina, gadis 16 tahun yang ditemukan tewas bersama kekasihnya dalam kondisi mengenaskan. Ketika penyelidikan polisi menemui jalan buntu, seorang sahabat Vina mengaku menerima bisikan arwahnya yang mengungkap kebenaran di balik kematian mereka berdua." },
+  ];
+
+  // ===== KOMEDI INDONESIA (ditambahkan dari link yang dikirim user) =====
+  // Judul & sinopsis di bawah ini masih PLACEHOLDER karena YouTube memblokir
+  // pengambilan judul otomatis. Ganti "title" dan "desc" dengan yang asli ya.
+  MOVIES.push(
+    { id: "komid-1", title: "Anak Muda Palsu", year: 2019, genre: "Komedi Indonesia", youtubeId: "joM-AFmK3KQ", desc: "Empat mahasiswa semester akhir di Makassar—Tumming, Abu, Illank, dan Darwis—galau karena kuliah mereka tak kunjung selesai dan terancam Drop Out. Di balik gelak tawa dan dialog kocak berbahasa Makassar, film ini menyimpan kisah persahabatan dan perjuangan yang cukup menyentuh." },
+    { id: "komid-2", title: "Sesuai Aplikasi", year: 2018, genre: "Komedi Indonesia", youtubeId: "2AeQyTyAYuw", desc: "Pras dan Duras, dua sahabat pengemudi ojek online, sama-sama berjuang memenuhi kebutuhan hidup—satu membiayai operasi jantung ibunya, satu lagi membiayai kuliah sang adik. Kehidupan mereka jadi runyam ketika tanpa sengaja terseret masalah berlian curian milik seorang rentenir." },
+    { id: "komid-3", title: "Security Ugal-Ugalan", year: 2017, genre: "Komedi Indonesia", youtubeId: "b3QiMnee7rs", desc: "Komandan Indro merekrut tiga satpam baru yang serba ugal-ugalan untuk perusahaan Megapolitan Security. Komedi slapstick ala Warkop ini berpadu dengan drama cinta segitiga dan kekonyolan demi kekonyolan di antara para petugas keamanan." },
+    { id: "komid-4", title: "Mertua Ngeri Kali", year: 2025, genre: "Komedi Indonesia", youtubeId: "Uvy5yL4O5Mw", desc: "Andara, seorang penulis sinetron, harus hidup serumah dengan mertuanya yang dominan dan gemar ikut campur, Donda. Konflik menantu-mertua lintas generasi ini dibalut komedi keluarga yang hangat sekaligus bikin gemas." },
+    { id: "komid-5", title: "Film Komedi Indonesia #5", year: 2024, genre: "Komedi Indonesia", youtubeId: "J3_X0YaCZNo", desc: "Judul film ini belum berhasil ditemukan. Kalau kamu tahu judulnya, kirim aja nanti langsung aku update." },
+    { id: "komid-6", title: "Mendadak Kaya", year: 2019, genre: "Komedi Indonesia", youtubeId: "OFc4EshM81w", desc: "Tiga sahabat, Doyok, Otoy, dan Ali Oncom, sama-sama terjepit masalah keuangan hingga nekat mencoba berbagai cara tak biasa untuk cepat kaya. Sekuel dari D.O.A: Cari Jodoh ini penuh kekonyolan khas trio sahabat yang selalu apes." },
+    { id: "komid-7", title: "Dilarang Menyanyi di Kamar Mandi", year: 2019, genre: "Komedi Indonesia", youtubeId: "TY6bEAXmZ18", desc: "Adaptasi cerpen karya Seno Gumira Ajidarma ini mengangkat kehebohan sebuah kampung padat penduduk akibat kehadiran seorang mahasiswi cantik. Komedi satire dewasa (21+) ini menyoroti prasangka dan gosip warga dengan cara yang jenaka." },
+    { id: "komid-8", title: "Mangga Muda", year: 2020, genre: "Komedi Indonesia", youtubeId: "bBdCRhkwUKw", desc: "Agil, sopir taksi, bernazar akan menuruti semua permintaan istrinya, Luli, jika ia berhasil hamil. Begitu nazar itu terkabul, Agil malah pusing tujuh keliling memenuhi keinginan sang istri dengan penghasilan yang pas-pasan." },
+  );
+
+  const CATEGORIES = [
+    { label: "Populer di LUXXOR", ids: ["notld", "charade", "hisgirlfriday", "plan9", "christmascarol"] },
+    { label: "Horor Indonesia", ids: ["horid-1","horid-2","horid-3","horid-4","horid-5","horid-6","horid-8","horid-9"] },
+    { label: "Komedi Indonesia", ids: ["komid-1","komid-2","komid-3","komid-4","komid-5","komid-6","komid-7","komid-8"] },
+    { label: "Klasik Horor & Fiksi Ilmiah", ids: ["notld", "plan9"] },
+    { label: "Komedi & Romansa", ids: ["charade", "hisgirlfriday"] },
+    { label: "Tontonan Keluarga", ids: ["christmascarol"] },
+  ];
+
+  const byId = id => MOVIES.find(m => m.id === id);
+  const thumb = m => `https://img.youtube.com/vi/${m.youtubeId}/hqdefault.jpg`;
+  const durationLabel = m => m.duration ? `${m.duration} menit` : `~90 menit (estimasi)`;
+
+  // ===== KATALOG ANIME (playlist YouTube resmi) =====
+  const ANIME = [
+    { id: "anime-1", title: "That Time I Got Reincarnated as a Slime", year: 2018, genre: "Isekai & Fantasi", playlistId: "PLPanbgyToztbuO53KyDAj37U5QB5HRVMK", coverVideoId: "b7LjWQmEfW4", episodeCount: 49, desc: "Rimuru, seorang pria kantoran yang tewas secara tak terduga, terlahir kembali di dunia fantasi sebagai seekor slime. Berbekal kemampuan unik dan kebijaksanaannya, ia perlahan membangun kerajaannya sendiri dan menjalin persahabatan dengan berbagai ras monster." },
+    { id: "anime-2", title: "Skeleton Knight in Another World", year: 2022, genre: "Aksi & Isekai", playlistId: "PLJApVKC_5iJw", coverVideoId: "t6eDsaWaZr0", episodeCount: 21, desc: "Seorang pemain game yang tertidur bertahun-tahun terbangun di dunia lain dengan wujud avatar terakhirnya: kesatria bertengkorak berlapis zirah hitam. Ia pun berkelana menjelajahi dunia baru sambil menyembunyikan identitas aslinya dari orang-orang yang ditemuinya." },
+    { id: "anime-3", title: "Welcome to Demon School! Iruma-kun (Sub Indo)", year: 2019, genre: "Komedi & Sekolah", playlistId: "PLKMybMFuVrQY", coverVideoId: "zaKuu6ADZG4", episodeCount: 84, desc: "Iruma, seorang anak manusia biasa yang dijual orang tuanya ke iblis, tiba-tiba harus bersekolah di akademi khusus para iblis. Ia berusaha keras menyembunyikan identitasnya sebagai manusia sambil menghadapi keseharian sekolah yang penuh kejutan." },
+    { id: "anime-4", title: "Welcome to Demon School! Iruma-kun (Dub Indo)", year: 2019, genre: "Komedi & Sekolah", playlistId: "PLGfHXiwBGlUM", coverVideoId: "Fo4uRHuv2Ic", episodeCount: 23, desc: "Versi sulih suara Bahasa Indonesia dari kisah Iruma, anak manusia yang harus menyamar sebagai murid di sekolah para iblis demi menyembunyikan identitas aslinya." },
+    { id: "anime-5", title: "Matoi the Sacred Slayer", year: 2024, genre: "Aksi & Supernatural", playlistId: "PLKteuQzwzADU", coverVideoId: "L16EBI-3EMo", episodeCount: 13, desc: "Matoi, seorang siswi SMA, tiba-tiba mendapat kekuatan sebagai penakluk iblis setelah bertemu sesosok kitsune misterius. Ia pun harus menghadapi ancaman gaib yang mengintai kehidupan sehari-harinya." },
+    { id: "anime-6", title: "My Hero Academia", year: 2016, genre: "Aksi & Superhero", playlistId: "PLOtIYUq1S1lg", coverVideoId: "jE2oIRiFjkY", episodeCount: 64, desc: "Di dunia tempat mayoritas orang memiliki kekuatan super, Izuku Midoriya yang terlahir tanpa kekuatan bertekad menjadi pahlawan. Berkat kepercayaan sang pahlawan nomor satu, ia mendapat kesempatan untuk mengejar mimpinya di akademi pahlawan." },
+    { id: "anime-7", title: "Dr. STONE", year: 2019, genre: "Petualangan & Fiksi Ilmiah", playlistId: "PLQL6iBDZsabo", coverVideoId: "dppukbxd60E", episodeCount: 95, desc: "Senku Ishigami, remaja jenius, terbangun di dunia yang telah kembali ke zaman batu setelah seluruh umat manusia membatu akibat fenomena misterius. Dengan ilmu pengetahuan, ia berusaha membangun kembali peradaban dari nol." },
+    { id: "anime-8", title: "Overlord", year: 2015, genre: "Aksi & Fantasi Isekai", playlistId: "PLOXBvOkrpC_s", coverVideoId: "yKErOs44kgE", episodeCount: 39, desc: "Seorang pemain game veteran terjebak di dalam dunia MMORPG favoritnya dengan wujud raja iblis yang ia mainkan, lengkap dengan kekuatan penuh karakter tersebut. Ia pun mulai menjelajahi dunia baru ini bersama para NPC bawahannya yang kini punya kesadaran sendiri." },
+    { id: "anime-9", title: "The Angel Next Door Spoils Me Rotten", year: 2023, genre: "Romansa & Slice of Life", playlistId: "PLSnQpJo_dujc", coverVideoId: "S4k4MinUf-Y", episodeCount: 25, desc: "Mahito, siswa yang hidup mandiri dan berantakan, mendapat perhatian dari tetangganya yang sempurna, Yuuko, gadis populer di sekolah yang gemar mengurus orang lain. Kedekatan mereka pun perlahan tumbuh lewat momen sehari-hari yang hangat." },
+    { id: "anime-10", title: "Kuroko's Basketball", year: 2012, genre: "Olahraga & Sekolah", playlistId: "PLSzQ99-K5DYo", coverVideoId: "lRT-HMxb1BA", episodeCount: 52, desc: "Kagami Taiga, pemain baru di tim basket SMA Seirin, tak sengaja bertemu Kuroko, mantan anggota generasi tak terkalahkan yang nyaris tak terlihat di lapangan. Bersama, mereka bertekad membawa tim mereka menembus level tertinggi kompetisi basket sekolah." },
+    { id: "anime-11", title: "Chihayafuru", year: 2011, genre: "Olahraga & Drama Sekolah", playlistId: "PLPanbgyToztaNIqyXWPUl-NQp97qUSeM3", coverVideoId: "XZc_K92yfig", episodeCount: 25, desc: "Chihaya bertekad menjadi pemain karuta terbaik demi mewujudkan mimpi kakaknya yang pernah menginspirasinya. Bersama dua teman masa kecilnya, ia menempuh perjalanan panjang di dunia kompetitif permainan kartu tradisional Jepang ini." },
+    { id: "anime-12", title: "Chihayafuru 3", year: 2019, genre: "Olahraga & Drama Sekolah", playlistId: "PLPanbgyToztZeiNlVq54ptLfHTGzBDR25", coverVideoId: "dCh4DEsfQzU", episodeCount: 25, desc: "Melanjutkan perjuangan Chihaya dan kawan-kawannya di klub karuta SMA, musim ketiga ini membawa mereka semakin dekat ke gelar juara nasional sekaligus menghadapi dinamika persahabatan dan cinta yang makin rumit." },
+    { id: "anime-13", title: "Reborn!", year: 2006, genre: "Aksi & Komedi", playlistId: "PLPanbgyToztZ4hEoVgz3UmqVhX11WF79B", coverVideoId: "yqSkhDS8240", episodeCount: 65, desc: "Tsuna, siswa SMP yang serba tak becus, tiba-tiba didatangi bayi misterius bernama Reborn yang mengklaim dirinya calon pewaris keluarga mafia paling berpengaruh di Italia. Dari situ hidup Tsuna berubah total, penuh latihan konyol dan pertarungan penuh kejutan." },
+    { id: "anime-14", title: "Pahlawan Sampah (Scum of the Brave)", year: 2025, genre: "Aksi & Fantasi", playlistId: "PLPanbgyToztZkryJy8UUrvrpwGRH4bXVJ", coverVideoId: "DlwmOUnNXB8", episodeCount: 24, desc: "Di dunia yang menganggap pahlawan sebagai pekerjaan biasa, seorang mantan pahlawan yang dicap sampah oleh masyarakat harus membuktikan nilai dirinya lewat cara-cara tak terduga." },
+    { id: "anime-15", title: "Assassination Classroom", year: 2015, genre: "Aksi & Komedi Sekolah", playlistId: "PLPanbgyToztbc_aK0sdHOzXKcH3wuDq1Z", coverVideoId: "42GyotXkwxY", episodeCount: 48, desc: "Para siswa kelas 3-E mendapat misi rahasia luar biasa: membunuh guru mereka sendiri, makhluk berkekuatan dahsyat yang telah menghancurkan bulan dan mengancam bumi, sebelum akhir tahun ajaran. Anehnya, sang guru justru jadi pendidik paling peduli yang pernah mereka miliki." },
+    { id: "anime-16", title: "The Seven Deadly Sins: Revival of the Commandments", year: 2018, genre: "Aksi & Fantasi", playlistId: "PLPanbgyToztY4YGogr-NvM2erIuzCSF8b", coverVideoId: "dOrX7eW_EUQ", episodeCount: 25, desc: "Kelompok ksatria buronan Seven Deadly Sins kembali menghadapi ancaman baru berupa kebangkitan sepuluh iblis kuno pemegang Commandments yang mengancam kedamaian Kerajaan Liones." },
+    { id: "anime-17", title: "Aku Meninggalkan Regu Peringkat-A (Dub Indo)", year: 2024, genre: "Aksi & Isekai", playlistId: "PLPanbgyToztaRw_z8h_C3ls7B603XeihJ", coverVideoId: "2rQX1u8JXUw", episodeCount: 26, desc: "Seorang mantan pemandu dungeon peringkat-A memilih mundur dari partinya untuk membantu murid-murid lamanya mengejar level dan pengalaman yang mereka lewatkan, meski itu berarti kekuatannya sendiri dianggap ketinggalan zaman." },
+    { id: "anime-18", title: "The Seven Deadly Sins: Imperial Wrath of the Gods", year: 2021, genre: "Aksi & Fantasi", playlistId: "PLPanbgyToztYUBC8M6GqnlF6YbT7HlBDo", coverVideoId: "JEjWpJeP-1w", episodeCount: 24, desc: "Babak akhir pertarungan Seven Deadly Sins melawan kekuatan para dewa dan iblis dimulai, mempertaruhkan nasib seluruh Kerajaan Liones dan dunia Britannia." },
+    { id: "anime-19", title: "Ekskul Host SMA Ouran", year: 2006, genre: "Komedi & Romansa Sekolah", playlistId: "PLPanbgyToztZIcb83L6CVbvoP2Hq0mXdB", coverVideoId: "UL5i-oh_0IE", episodeCount: 26, desc: "Haruhi, siswi beasiswa yang tak sengaja memecahkan vas mahal, terpaksa bekerja melunasi utang di klub host sekolah yang isinya para siswa tampan eksentrik. Identitasnya sebagai perempuan pun harus disembunyikan selama menjalani hari-hari penuh kekonyolan di klub tersebut." },
+    { id: "anime-20", title: "Chihayafuru 2", year: 2013, genre: "Olahraga & Drama Sekolah", playlistId: "PLPanbgyToztbsrJNq7sR7rtSE2aTLD1Lb", coverVideoId: "5gAlSRMDF2k", episodeCount: 25, desc: "Persaingan klub karuta SMA Chihaya kian ketat menjelang turnamen antar sekolah, sementara hubungan segitiga antara Chihaya, Taichi, dan Arata terus berkembang di tengah tekanan kompetisi." },
+    { id: "anime-21", title: "Attack on Titan", year: 2013, genre: "Aksi & Fantasi Gelap", playlistId: "PLPanbgyToztZ-o4DoplaE4gSne2ZvBIBT", coverVideoId: "uEVbjuTkBgs", episodeCount: 82, desc: "Umat manusia yang tersisa hidup terkurung di balik tembok raksasa demi melindungi diri dari Titan, makhluk humanoid pemakan manusia. Eren Yeager bersumpah membalas dendam setelah tembok pertahanan kotanya runtuh dan ibunya tewas di depan matanya." },
+    { id: "anime-22", title: "Crayon Shinchan Movie", year: 2020, genre: "Komedi & Petualangan", playlistId: "PLPanbgyToztZUjAOu0zwrJLh1SKJuYvoc", coverVideoId: "QNy4EutIWpU", episodeCount: 21, desc: "Kumpulan film layar lebar dari serial Crayon Shinchan, menampilkan petualangan Shinnosuke dan keluarga Nohara dalam berbagai kisah komedi dan aksi yang lebih epik dari versi serial TV-nya." },
+    { id: "anime-23", title: "Aku Meninggalkan Regu Peringkat-A (Sub Indo)", year: 2024, genre: "Aksi & Isekai", playlistId: "PLPanbgyToztYuD2HE4Ij-BFrMiyNQAntX", coverVideoId: "B5naT7PoxI8", episodeCount: 26, desc: "Versi bertakarir Bahasa Indonesia dari kisah mantan pemandu dungeon peringkat-A yang memilih mundur demi membantu murid-murid lamanya berkembang, meski kekuatannya sendiri dianggap ketinggalan zaman." },
+    { id: "anime-24", title: "Re:ZERO - Starting Life in Another World- Director's Cut", year: 2024, genre: "Aksi & Isekai", playlistId: "PLPanbgyToztYegE7sxpW75Mbzly9zBePx", coverVideoId: "HbUnpPh-3Po", episodeCount: 26, desc: "Versi director's cut dari musim pertama Re:Zero, mengikuti Subaru yang terjebak di dunia fantasi dengan kemampuan aneh: dapat 'kembali dari kematian' berulang kali setiap kali ia tewas, demi menyelamatkan orang-orang yang ia sayangi." },
+    { id: "anime-25", title: "Re:ZERO - Starting Life in Another World- Season 2", year: 2020, genre: "Aksi & Isekai", playlistId: "PLPanbgyTozta2_0OEiLpyPwoXd0ROD3_0", coverVideoId: "kDPJWf1POj8", episodeCount: 25, desc: "Subaru dan kawan-kawannya menghadapi ujian baru yang lebih berat di Hutan Roswaal, mengungkap rahasia kelam masa lalu yang mengancam keselamatan mereka semua." },
+    { id: "anime-26", title: "Tongkat Sihir dan Pedang Wistoria", year: 2024, genre: "Aksi & Petualangan", playlistId: "PLPanbgyToztZL03NxAn1aHQxDsnCu_-xl", coverVideoId: "6XwEyFvkDos", episodeCount: 24, desc: "Will bermimpi menjadi penyihir hebat, namun bakatnya justru condong ke ilmu pedang yang dianggap kuno di dunia yang mendewakan sihir. Ia pun berjuang membuktikan bahwa kombinasi pedang dan sihir bisa jadi kekuatan luar biasa." },
+    { id: "anime-27", title: "Fairy Tail: 100 Years Quest (Sub Indo)", year: 2024, genre: "Aksi & Petualangan", playlistId: "PLPanbgyToztYlvpi2MvbIYlZ1_8xUDf4o", coverVideoId: "Rk_KbqyAC8Y", episodeCount: 26, desc: "Tim inti Fairy Tail—Natsu, Lucy, Gray, Erza, dan Wendy—kembali beraksi menjalankan misi legendaris berusia seratus tahun yang belum pernah berhasil diselesaikan guild manapun." },
+    { id: "anime-28", title: "Arwah Berduka yang Ingin Pensiun", year: 2024, genre: "Aksi & Fantasi", playlistId: "PLPanbgyToztbpiK0XFvRyNPH0_8U_4Xvu", coverVideoId: "Xxku8N8U2VA", episodeCount: 24, desc: "Seorang pemburu terkuat yang trauma kehilangan rekan-rekannya bertekad pensiun dari dunia pemburu, namun keahliannya yang luar biasa membuatnya terus ditarik kembali ke medan pertempuran." },
+    { id: "anime-29", title: "DAN DA DAN", year: 2024, genre: "Drama, Komedi & Misteri", playlistId: "PLPanbgyToztaeQFokLfCgkmP_C3szkxCR", coverVideoId: "JdLj_DwP4B4", episodeCount: 27, desc: "Momo yang percaya hantu dan Okarun yang percaya alien beradu argumen soal siapa yang benar, hingga keduanya sama-sama dihadapkan pada kejadian supernatural yang membuktikan bahwa hantu dan alien sama-sama nyata." },
+    { id: "anime-30", title: "Fairy Tail: 100 Years Quest (Dub Indo)", year: 2024, genre: "Aksi & Petualangan", playlistId: "PLPanbgyToztZ9n-6esqOi9s4W4u15m1Pj", coverVideoId: "StMdmJPfj24", episodeCount: 26, desc: "Versi sulih suara Bahasa Indonesia dari misi legendaris seratus tahun yang dijalankan kembali oleh tim inti Fairy Tail: Natsu, Lucy, Gray, Erza, dan Wendy." },
+    { id: "anime-31", title: "Shangri-La Frontier", year: 2023, genre: "Fantasi & Petualangan", playlistId: "PLPanbgyToztZjAjUzy9kWehesXQY97V1v", coverVideoId: "6pfVRtaxVj8", episodeCount: 46, desc: "Sunraku, gamer yang gemar menaklukkan gim-gim buruk, penasaran mencoba gim VR paling populer dan sempurna, Shangri-La Frontier, dengan gaya bermainnya yang unik dan penuh perhitungan." },
+    { id: "anime-32", title: "Frieren: Beyond Journey's End", year: 2023, genre: "Fantasi & Drama", playlistId: "PLPanbgyTozta_sqO4G_r9e0XZPExVPNKd", coverVideoId: "2ho0F7FJlmM", episodeCount: 28, desc: "Setelah mengalahkan raja iblis bersama rekan-rekannya, penyihir elf Frieren yang berumur sangat panjang mulai menyadari betapa singkatnya waktu yang ia habiskan bersama teman-teman manusianya, dan memulai perjalanan baru untuk lebih memahami arti kehidupan." },
+    { id: "anime-33", title: "Budak Korps Elite Kota Sihir (Chained Soldier)", year: 2024, genre: "Aksi & Fantasi (Ecchi)", playlistId: "PLPanbgyToztZ3CmrVllbkncpqEsQwbh-6", coverVideoId: "7n6jG1Hiofs", episodeCount: 25, desc: "Gerbang misterius yang memunculkan monster tiba-tiba muncul di seluruh Jepang, dan hanya perempuan yang bisa memperoleh kekuatan untuk melawannya. Yuuki, salah satu dari sedikit lelaki yang kebal racun monster, direkrut paksa ke pasukan elite yang seluruhnya beranggotakan perempuan." },
+    { id: "anime-34", title: "Fairy Tail", year: 2009, genre: "Aksi & Petualangan", playlistId: "PLPanbgyToztbtJMcDT57RXRIiQDjyIFx8", coverVideoId: "fU-FJRdfi6s", episodeCount: 328, desc: "Lucy, penyihir muda yang bermimpi bergabung dengan guild penyihir terkenal Fairy Tail, bertemu Natsu, penyihir naga eksentrik yang justru mengajaknya masuk ke guild paling ribut namun paling solid se-Kerajaan Fiore." },
+    { id: "anime-35", title: "Protokol Berwarna Hujan Kita (Protocol: Rain)", year: 2025, genre: "Drama & Fiksi Ilmiah", playlistId: "PLPanbgyToztbbeFmd9o5ie0tliW1OU6u3", coverVideoId: "DovbDXrJ5tc", episodeCount: 13, desc: "Sekelompok anak muda terlibat dalam sebuah kompetisi gim misterius yang mempertaruhkan lebih dari sekadar kemenangan, di tengah suasana kelam penuh teka-teki fiksi ilmiah." },
+    { id: "anime-36", title: "JoJo's Bizarre Adventure", year: 2012, genre: "Aksi & Supernatural", playlistId: "PLPanbgyToztY8tWTSIaWuqZBRBZl3rv-y", coverVideoId: "37jq24L8wQs", episodeCount: 27, desc: "Kisah keluarga Joestar dan musuh abadi mereka, Dio Brando, dimulai dari era Victorian Inggris hingga berlanjut ke generasi-generasi penerusnya, masing-masing dengan gaya pertarungan super unik dan penuh gaya." },
+    { id: "anime-37", title: "JoJo's Bizarre Adventure: Stardust Crusaders", year: 2014, genre: "Aksi & Supernatural", playlistId: "PLPanbgyToztZjJZ1xNes35QTBzbQqzUoo", coverVideoId: "7kZEKkBkl-Y", episodeCount: 50, desc: "Jotaro Kujo dan rombongannya melakukan perjalanan dari Jepang ke Mesir untuk mengalahkan Dio yang telah bangkit kembali, menggunakan kekuatan supernatural bernama Stand yang menjadi ciri khas seri ini." },
+    { id: "anime-38", title: "JoJo's Bizarre Adventure: Diamond is Unbreakable", year: 2016, genre: "Aksi & Supernatural", playlistId: "PLPanbgyToztY2RnKQVkxDGhJcLlIV9bIT", coverVideoId: "f0ALtxzyacY", episodeCount: 41, desc: "Generasi baru keluarga Joestar, Josuke Higashikata, menghadapi berbagai kejadian aneh di kota kecil Morioh, termasuk pembunuh berantai misterius yang mengintai warga kota." },
+    { id: "anime-39", title: "JoJo's Bizarre Adventure: Golden Wind", year: 2018, genre: "Aksi & Supernatural", playlistId: "PLPanbgyToztZPIxsoUeCuVgkvJXtNAN70", coverVideoId: "ovNZpj2_VrM", episodeCount: 39, desc: "Giorno Giovanna, putra Dio Brando, bercita-cita menjadi anggota mafia terhormat di Italia demi mengubah dunia kejahatan dari dalam, bergabung dengan tim Bucciarati yang penuh kejutan." },
+  ];
+  const animeById = id => ANIME.find(a => a.id === id);
+  // palet gradasi warna cerah, satu pasang warna per anime (siklus kalau judulnya lebih banyak dari palet)
+  const ANIME_PALETTE = [
+    ["#ff6fa5", "#7b5cff"],
+    ["#ff9f43", "#ee5253"],
+    ["#00d2d3", "#2e86de"],
+    ["#feca57", "#ff6348"],
+    ["#1dd1a1", "#10ac84"],
+    ["#a55eea", "#4b7bec"],
+    ["#ee5253", "#ff6fa5"],
+    ["#48dbfb", "#0abde3"],
+  ];
+  function animeAccent(a) {
+    const idx = ANIME.findIndex(x => x.id === a.id);
+    return ANIME_PALETTE[(idx < 0 ? 0 : idx) % ANIME_PALETTE.length];
+  }
+  // belum ada video contoh utk thumbnail asli, jadi pakai sampul gradasi dulu.
+  // Begitu ada coverVideoId, cukup tambahkan field itu dan animeThumbHTML otomatis pakai gambar asli.
+  const animeThumbHTML = a => a.coverVideoId
+    ? `<img src="https://img.youtube.com/vi/${a.coverVideoId}/hqdefault.jpg" alt="${a.title}" loading="lazy">`
+    : `<div class="card-fallback">${a.title}</div>`;
+
+  // ---------- LOGIN ----------
+  const loginScreen = document.getElementById("login-screen");
+  const profileScreen = document.getElementById("profile-screen");
+  const appScreen = document.getElementById("app-screen");
+  const loginForm = document.getElementById("login-form");
+  const errorMsg = document.getElementById("error-msg");
+  let currentUser = null;
+
+  function enterApp(username) {
+    currentUser = username;
+    profileScreen.style.display = "none";
+    loginScreen.style.display = "none";
+    appScreen.style.display = "block";
+    document.getElementById("user-label").textContent = currentUser;
+    renderDynamicRows();
+    window.scrollTo(0, 0);
+  }
+
+  function showProfileScreen(username) {
+    loginScreen.style.display = "none";
+    document.getElementById("profile-avatar-letter").textContent = username.charAt(0).toUpperCase();
+    document.getElementById("profile-username-label").textContent = username;
+    profileScreen.style.display = "flex";
+  }
+  document.getElementById("profile-tile-main").addEventListener("click", () => enterApp(currentUser));
+
+  // cek sesi tersimpan — kalau ada & usernya masih valid, langsung masuk tanpa login/pilih profil ulang
+  (function checkSavedSession() {
+    try {
+      const saved = localStorage.getItem("luxxor_user");
+      if (saved && USERS.some(acc => acc.u === saved)) {
+        currentUser = saved;
+        enterApp(saved);
+      }
+    } catch (err) {
+      // localStorage diblokir (mis. preview sandbox) — lanjut tampilkan layar login seperti biasa
+    }
+  })();
+
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const u = document.getElementById("username").value.trim().toLowerCase();
+    const p = document.getElementById("password").value.trim();
+    let hash = "";
+    try {
+      hash = await sha256Hex(u + ":" + p);
+    } catch (err) {
+      errorMsg.textContent = "Browser ini tidak mendukung pengecekan login. Coba pakai browser modern (Chrome/Safari terbaru).";
+      errorMsg.classList.add("show");
+      return;
+    }
+    const match = USERS.find(acc => acc.u.toLowerCase() === u && acc.hash === hash);
+    if (match) {
+      errorMsg.classList.remove("show");
+      try { localStorage.setItem("luxxor_user", match.u); } catch (err) { /* sandbox tanpa storage, tetap lanjut */ }
+      currentUser = match.u;
+      showProfileScreen(match.u);
+    } else {
+      errorMsg.textContent = "Username atau password salah. Coba lagi.";
+      errorMsg.classList.add("show");
+    }
+  });
+
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    currentUser = null;
+    try { localStorage.removeItem("luxxor_user"); } catch (err) { /* abaikan kalau storage diblokir */ }
+    loginForm.reset();
+    detailSlot.innerHTML = "";
+    detailScreen.style.display = "none";
+    animeDetailSlot.innerHTML = "";
+    animeDetailScreen.style.display = "none";
+    showHomeView();
+    appScreen.style.display = "none";
+    loginScreen.style.display = "flex";
+  });
+
+  // ---------- NAVBAR SCROLL ----------
+  window.addEventListener("scroll", () => {
+    document.getElementById("navbar").classList.toggle("scrolled", window.scrollY > 20);
+  });
+
+  // ---------- HERO ----------
+  const heroMovie = byId("notld");
+  const hero = document.getElementById("hero");
+  hero.style.backgroundImage = `url('https://img.youtube.com/vi/${heroMovie.youtubeId}/hqdefault.jpg')`;
+  document.getElementById("hero-title").textContent = heroMovie.title;
+  document.getElementById("hero-year").textContent = heroMovie.year;
+  document.getElementById("hero-genre").textContent = heroMovie.genre;
+  document.getElementById("hero-desc").textContent = heroMovie.desc;
+  document.getElementById("hero-play").addEventListener("click", () => openDetail(heroMovie.id));
+  document.getElementById("hero-info").addEventListener("click", () => openDetail(heroMovie.id));
+
+  // ---------- SKOR KECOCOKAN (gaya "% Match" ala Netflix, dihitung dari id, bukan rating asli) ----------
+  function matchScore(id) {
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) % 1000;
+    return 82 + (hash % 18); // 82–99%
+  }
+
+  // ---------- LOCAL STORAGE: LANJUTKAN MENONTON & DAFTARKU ----------
+  function safeGetJSON(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (err) { return []; }
+  }
+  function safeSetJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (err) { /* storage diblokir, abaikan */ }
+  }
+  function saveContinueEntry(id, type) {
+    let list = safeGetJSON("luxxor_continue").filter(e => !(e.id === id && e.type === type));
+    list.unshift({ id, type, ts: Date.now() });
+    safeSetJSON("luxxor_continue", list.slice(0, 10));
+  }
+  function isInMyList(id, type) {
+    return safeGetJSON("luxxor_mylist").some(e => e.id === id && e.type === type);
+  }
+  function toggleMyList(id, type) {
+    let list = safeGetJSON("luxxor_mylist");
+    const idx = list.findIndex(e => e.id === id && e.type === type);
+    if (idx >= 0) list.splice(idx, 1); else list.unshift({ id, type });
+    safeSetJSON("luxxor_mylist", list);
+    return idx < 0; // true kalau baru ditambahkan
+  }
+  function resolveEntry(e) {
+    return e.type === "anime" ? animeById(e.id) : byId(e.id);
+  }
+
+  // ---------- KARTU (dipakai bareng: baris kategori, terkait, pencarian genre, dll) ----------
+  function createMovieCard(m) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const badge = m.year >= 2024 ? `<span class="badge-new">BARU</span>` : "";
+    card.innerHTML = `
+      ${badge}
+      <img src="${thumb(m)}" alt="${m.title}" loading="lazy">
+      <div class="card-play"><div class="circle">▶</div></div>
+      <div class="card-info">
+        <h3>${m.title}</h3>
+        <p>${m.year} · ${m.genre} · ${durationLabel(m)}</p>
+        <span class="card-match">${matchScore(m.id)}% Cocok</span>
+      </div>
+    `;
+    card.addEventListener("click", () => openDetail(m.id));
+    return card;
+  }
+  function createAnimeCard(a) {
+    const card = document.createElement("div");
+    card.className = "card anime-card";
+    const [c1, c2] = animeAccent(a);
+    card.style.setProperty("--accent-a", c1);
+    card.style.setProperty("--accent-b", c2);
+    const badge = a.year >= 2024 ? `<span class="badge-new">BARU</span>` : "";
+    card.innerHTML = `
+      ${badge}
+      ${animeThumbHTML(a)}
+      <div class="card-play"><div class="circle">▶</div></div>
+      <div class="card-info">
+        <h3>${a.title}</h3>
+        <p>${a.year} · ${a.genre} · ${a.episodeCount} Episode</p>
+        <span class="card-match">${matchScore(a.id)}% Cocok</span>
+      </div>
+    `;
+    card.addEventListener("click", () => openAnimeDetail(a.id));
+    return card;
+  }
+  function cardFor(item) {
+    return item.playlistId ? createAnimeCard(item) : createMovieCard(item);
+  }
+  function buildRow(label, items, opts) {
+    opts = opts || {};
+    const section = document.createElement("div");
+    section.className = "row" + (opts.special ? " row-dynamic" : "");
+    const icon = opts.icon ? `<span class="row-dynamic-icon">${opts.icon}</span>` : "";
+    section.innerHTML = `
+      <div class="row-head"><h2>${icon}${label}</h2><span>${items.length} judul</span></div>
+      <div class="row-track"></div>
+    `;
+    const track = section.querySelector(".row-track");
+    items.forEach(item => track.appendChild(cardFor(item)));
+    return section;
+  }
+
+  // ---------- BARIS DINAMIS: LANJUTKAN MENONTON & DAFTARKU ----------
+  function renderDynamicRows() {
+    const wrap = document.getElementById("dynamic-rows");
+    wrap.innerHTML = "";
+    const cont = safeGetJSON("luxxor_continue").map(resolveEntry).filter(Boolean);
+    if (cont.length) wrap.appendChild(buildRow("Lanjutkan Menonton", cont, { special: true }));
+    const mylist = safeGetJSON("luxxor_mylist").map(resolveEntry).filter(Boolean);
+    if (mylist.length) wrap.appendChild(buildRow("Daftarku", mylist, { special: true }));
+  }
+
+  // ---------- RENDER ROWS ----------
+  const rowsEl = document.getElementById("rows");
+  CATEGORIES.forEach(cat => {
+    rowsEl.appendChild(buildRow(cat.label, cat.ids.map(byId)));
+  });
+
+  // ---------- KOLOM PENCARIAN (dengan kata kunci berganti otomatis + histori) ----------
+  const flatGridWrap = document.getElementById("flat-grid-wrap");
+  const flatGrid = document.getElementById("flat-grid");
+  const flatGridTitle = document.getElementById("flat-grid-title");
+  const flatGridCount = document.getElementById("flat-grid-count");
+  const searchInput = document.getElementById("search-input");
+  const searchHint = document.getElementById("search-hint");
+  const searchHistoryWrap = document.getElementById("search-history");
+
+  function showBrowseRows() {
+    rowsEl.style.display = "";
+    flatGridWrap.style.display = "none";
+  }
+  function runSearch(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) { showBrowseRows(); return; }
+    rowsEl.style.display = "none";
+    flatGridWrap.style.display = "block";
+    const results = MOVIES.filter(m =>
+      m.title.toLowerCase().includes(q) ||
+      m.genre.toLowerCase().includes(q) ||
+      m.desc.toLowerCase().includes(q)
+    );
+    flatGridTitle.textContent = `Hasil untuk "${query.trim()}"`;
+    flatGridCount.textContent = results.length + " judul";
+    flatGrid.innerHTML = "";
+    if (results.length === 0) {
+      flatGrid.innerHTML = `<p style="color:var(--text-dim); grid-column:1/-1;">Tidak ada judul yang cocok dengan kata kunci ini.</p>`;
+    } else {
+      results.forEach(m => flatGrid.appendChild(createMovieCard(m)));
+    }
+  }
+
+  // -- histori pencarian (localStorage) --
+  function getSearchHistory() { return safeGetJSON("luxxor_search_history"); }
+  function addSearchHistory(term) {
+    term = term.trim();
+    if (!term) return;
+    let hist = getSearchHistory().filter(t => t.toLowerCase() !== term.toLowerCase());
+    hist.unshift(term);
+    safeSetJSON("luxxor_search_history", hist.slice(0, 8));
+    renderSearchHistory();
+  }
+  function renderSearchHistory() {
+    const hist = getSearchHistory();
+    searchHistoryWrap.innerHTML = "";
+    if (hist.length === 0) return;
+    hist.forEach(term => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "history-chip";
+      btn.textContent = term;
+      btn.addEventListener("click", () => {
+        searchInput.value = term;
+        runSearch(term);
+      });
+      searchHistoryWrap.appendChild(btn);
+    });
+  }
+  renderSearchHistory();
+
+  searchInput.addEventListener("input", () => runSearch(searchInput.value));
+  searchInput.addEventListener("focus", () => { searchHint.style.opacity = "0"; });
+  searchInput.addEventListener("blur", () => { if (!searchInput.value) searchHint.style.opacity = ""; });
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && searchInput.value.trim()) addSearchHistory(searchInput.value);
+  });
+  searchInput.addEventListener("blur", () => {
+    if (searchInput.value.trim()) addSearchHistory(searchInput.value);
+  });
+
+  // -- kata kunci contoh yang berganti sendiri di dalam kolom pencarian (sekadar hint, hilang saat diketuk) --
+  const SEARCH_SUGGESTIONS = [
+    "Horor Indonesia", "Komedi Indonesia", "Vina: Sebelum 7 Hari", "Dosa Musyrik",
+    "Security Ugal-Ugalan", "Mendadak Kaya", "Night of the Living Dead", "Charade",
+    "Klasik Horor", "Komedi & Romansa",
+  ];
+  let suggestionIndex = 0;
+  function cycleSuggestion() {
+    if (document.activeElement === searchInput || searchInput.value) return;
+    searchHint.style.opacity = "0";
+    setTimeout(() => {
+      suggestionIndex = (suggestionIndex + 1) % SEARCH_SUGGESTIONS.length;
+      searchHint.textContent = "Cari \"" + SEARCH_SUGGESTIONS[suggestionIndex] + "\"";
+      searchHint.style.opacity = "";
+    }, 350);
+  }
+  searchHint.textContent = "Cari \"" + SEARCH_SUGGESTIONS[0] + "\"";
+  setInterval(cycleSuggestion, 2600);
+
+  // ---------- BERANDA vs ANIME (navigasi halaman) ----------
+  const homeView = document.getElementById("home-view");
+  const animeView = document.getElementById("anime-view");
+  const navHome = document.getElementById("nav-home");
+  const navAnime = document.getElementById("nav-anime");
+
+  function showHomeView() {
+    homeView.style.display = "";
+    animeView.style.display = "none";
+    navHome.classList.add("active");
+    navAnime.classList.remove("active");
+    renderDynamicRows();
+    window.scrollTo(0, 0);
+  }
+  function showAnimeView() {
+    homeView.style.display = "none";
+    animeView.style.display = "block";
+    navHome.classList.remove("active");
+    navAnime.classList.add("active");
+    window.scrollTo(0, 0);
+  }
+  navHome.addEventListener("click", showHomeView);
+  navAnime.addEventListener("click", showAnimeView);
+
+  // ---------- RENDER GRID ANIME ----------
+  const animeGrid = document.getElementById("anime-grid");
+  const animeCount = document.getElementById("anime-count");
+  function renderAnimeGrid() {
+    animeGrid.innerHTML = "";
+    animeCount.textContent = ANIME.length + " judul";
+    if (ANIME.length === 0) {
+      animeGrid.innerHTML = `<p style="color:var(--text-dim); grid-column:1/-1;">Belum ada anime yang ditambahkan. Kirim link playlist YouTube dari channel resmi berlisensi, nanti dimasukin ke sini.</p>`;
+      return;
+    }
+    ANIME.forEach(a => animeGrid.appendChild(createAnimeCard(a)));
+  }
+  renderAnimeGrid();
+
+  // ---------- EFEK KELOPAK SAKURA (nuansa Jepang di halaman Anime) ----------
+  function spawnSakura(containerId, count) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const petal = document.createElement("span");
+      petal.className = "petal";
+      petal.textContent = Math.random() > 0.3 ? "🌸" : "🌺";
+      const duration = 9 + Math.random() * 8;   // 9–17 detik jatuh
+      const delay = -Math.random() * duration;   // biar langsung acak posisinya saat muncul
+      const size = 14 + Math.random() * 16;
+      petal.style.left = (Math.random() * 100) + "%";
+      petal.style.fontSize = size + "px";
+      petal.style.opacity = 0.5 + Math.random() * 0.5;
+      petal.style.animationDuration = duration + "s";
+      petal.style.animationDelay = delay + "s";
+      container.appendChild(petal);
+    }
+  }
+  spawnSakura("sakura-layer-view", 20);
+  spawnSakura("sakura-layer-detail", 16);
+
+  // ---------- HALAMAN DETAIL FILM ----------
+  const appMain = document.getElementById("app-screen");
+  const detailScreen = document.getElementById("detail-screen");
+  const detailSlot = document.getElementById("detail-iframe-slot");
+  const mylistBtn = document.getElementById("mylist-btn");
+
+  function updateMyListBtn(btn, id, type) {
+    const active = isInMyList(id, type);
+    btn.textContent = active ? "✓ Di Daftarku" : "+ Tambah ke Daftarku";
+    btn.onclick = () => {
+      const added = toggleMyList(id, type);
+      btn.textContent = added ? "✓ Di Daftarku" : "+ Tambah ke Daftarku";
+    };
+  }
+
+  function openDetail(movieId) {
+    const m = byId(movieId);
+    if (!m) return;
+
+    // isi info film: video di atas, deskripsi di bawah
+    document.getElementById("detail-title").textContent = m.title;
+    document.getElementById("detail-year").textContent = m.year;
+    document.getElementById("detail-genre").textContent = m.genre;
+    document.getElementById("detail-match").textContent = matchScore(m.id) + "% Cocok untukmu";
+    document.getElementById("detail-desc").textContent = m.desc;
+    detailSlot.innerHTML = `<iframe src="https://www.youtube.com/embed/${m.youtubeId}?autoplay=1&rel=0" title="${m.title}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+
+    updateMyListBtn(mylistBtn, m.id, "movie");
+    saveContinueEntry(m.id, "movie");
+
+    // isi baris "Judul Serupa": film genre sama dulu, sisanya diisi film lain
+    const related = MOVIES.filter(x => x.id !== m.id && x.genre === m.genre);
+    MOVIES.filter(x => x.id !== m.id && x.genre !== m.genre).forEach(x => related.push(x));
+    const relatedTrack = document.getElementById("detail-related");
+    relatedTrack.innerHTML = "";
+    related.forEach(rm => relatedTrack.appendChild(createMovieCard(rm)));
+
+    // pindah "laman": sembunyikan beranda, tampilkan halaman detail
+    appMain.style.display = "none";
+    detailScreen.style.display = "block";
+    window.scrollTo(0, 0);
+  }
+
+  function closeDetail() {
+    detailSlot.innerHTML = ""; // hentikan pemutaran saat kembali
+    document.getElementById("detail-video").classList.remove("theater");
+    document.body.classList.remove("video-expanded");
+    isTheater = false;
+    expandBtn.textContent = "⛶";
+    detailBackBtn.style.display = "";
+    detailScreen.style.display = "none";
+    appMain.style.display = "block";
+    renderDynamicRows(); // biar "Lanjutkan Menonton" & "Daftarku" di beranda ikut update
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById("detail-back").addEventListener("click", closeDetail);
+
+  // ---------- HALAMAN DETAIL ANIME (playlist) ----------
+  const animeDetailScreen = document.getElementById("anime-detail-screen");
+  const animeDetailSlot = document.getElementById("anime-iframe-slot");
+  const animeMylistBtn = document.getElementById("anime-mylist-btn");
+
+  function openAnimeDetail(animeId) {
+    const a = animeById(animeId);
+    if (!a) return;
+
+    document.getElementById("anime-detail-title").textContent = a.title;
+    document.getElementById("anime-detail-year").textContent = a.year;
+    document.getElementById("anime-detail-genre").textContent = a.genre;
+    document.getElementById("anime-detail-episodes").textContent = a.episodeCount + " Episode";
+    document.getElementById("anime-detail-match").textContent = matchScore(a.id) + "% Cocok untukmu";
+    document.getElementById("anime-detail-desc").textContent = a.desc;
+    // videoseries = pemutar playlist YouTube, daftar episode otomatis tampil di dalam pemutar
+    animeDetailSlot.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${a.playlistId}&rel=0" title="${a.title}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+
+    updateMyListBtn(animeMylistBtn, a.id, "anime");
+    saveContinueEntry(a.id, "anime");
+
+    appMain.style.display = "none";
+    animeDetailScreen.style.display = "block";
+    window.scrollTo(0, 0);
+  }
+
+  function closeAnimeDetail() {
+    animeDetailSlot.innerHTML = ""; // hentikan pemutaran saat kembali
+    animeDetailVideo.classList.remove("theater");
+    document.body.classList.remove("video-expanded");
+    isAnimeTheater = false;
+    animeExpandBtn.textContent = "⛶";
+    animeBackBtn.style.display = "";
+    animeDetailScreen.style.display = "none";
+    appMain.style.display = "block";
+    showAnimeView(); // balik ke daftar anime, bukan beranda film
+  }
+
+  document.getElementById("anime-detail-back").addEventListener("click", closeAnimeDetail);
+
+  // tombol perbesar khusus halaman anime
+  const animeDetailVideo = document.getElementById("anime-detail-video");
+  const animeExpandBtn = document.getElementById("anime-expand-btn");
+  const animeBackBtn = document.getElementById("anime-detail-back");
+  let isAnimeTheater = false;
+
+  function setAnimeTheater(on) {
+    isAnimeTheater = on;
+    animeDetailVideo.classList.toggle("theater", isAnimeTheater);
+    document.body.classList.toggle("video-expanded", isAnimeTheater);
+    animeExpandBtn.textContent = isAnimeTheater ? "<>" : "⛶";
+    animeBackBtn.style.display = isAnimeTheater ? "none" : "";
+  }
+  animeExpandBtn.addEventListener("click", () => setAnimeTheater(!isAnimeTheater));
+
+  // ---------- TOMBOL PERBESAR VIDEO ----------
+  const detailVideo = document.getElementById("detail-video");
+  const expandBtn = document.getElementById("expand-btn");
+  const detailBackBtn = document.getElementById("detail-back");
+  let isTheater = false;
+
+  function setTheater(on) {
+    isTheater = on;
+    detailVideo.classList.toggle("theater", isTheater);
+    document.body.classList.toggle("video-expanded", isTheater);
+    expandBtn.textContent = isTheater ? "<>" : "⛶";
+    detailBackBtn.style.display = isTheater ? "none" : "";
+  }
+
+  expandBtn.addEventListener("click", () => setTheater(!isTheater));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (isTheater) { setTheater(false); return; }
+      if (isAnimeTheater) { setAnimeTheater(false); return; }
+      if (detailScreen.style.display === "block") { closeDetail(); return; }
+      if (animeDetailScreen.style.display === "block") { closeAnimeDetail(); return; }
+    }
+  });
+</script>
+</body>
+</html>
