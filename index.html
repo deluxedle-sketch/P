@@ -20,6 +20,17 @@
     --wine-bright: #c8393f;
     --teal: #4fb3bf;
   }
+
+  /* ---------- TOAST NOTIFIKASI (pencapaian, share, dll) ---------- */
+  #toast-wrap{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:999; display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .toast{
+    background: var(--surface); border:1px solid var(--gold); color:var(--text);
+    padding:11px 20px; border-radius:24px; font-size:13.5px; font-weight:600;
+    box-shadow: 0 12px 30px -10px rgba(0,0,0,0.6);
+    opacity:0; transform:translateY(10px); transition: all .25s ease;
+    white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateY(0); }
   *{margin:0;padding:0;box-sizing:border-box;}
   body{
     background: var(--bg);
@@ -202,7 +213,21 @@
   .nav-links{ display:flex; gap:22px; list-style:none; }
   .nav-links li{ font-size:14px; color:var(--text-dim); cursor:default; white-space:nowrap; }
   .nav-links li.active{ color:var(--text); font-weight:600; }
-  .nav-right{ display:flex; align-items:center; gap:18px; }
+  .nav-right{ display:flex; align-items:center; gap:14px; }
+  .dropdown-panel{
+    display:none;
+    position:fixed; top:64px; right:44px; z-index:60;
+    background: var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:18px 20px; width:260px;
+    box-shadow: 0 20px 50px -14px rgba(0,0,0,0.6);
+  }
+  .dropdown-panel.open{ display:block; }
+  .dropdown-panel h3{ font-size:15px; margin-bottom:12px; color:var(--text); font-family:'Work Sans',sans-serif; }
+  .stat-row{ display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--text-dim); padding:6px 0; border-bottom:1px solid var(--line); }
+  .stat-row:last-of-type{ border-bottom:none; }
+  .stat-row strong{ color: var(--gold); font-size:14px; }
+  .achievement-line{ margin-top:10px; font-size:12px; color: var(--teal, #4fb3bf); }
+  @media (max-width:720px){ .dropdown-panel{ right:12px; left:12px; width:auto; top:96px; } }
   .user-chip{ font-size:13px; color:var(--text-dim); }
   .user-chip strong{ color:var(--gold); }
   .btn-logout{
@@ -318,6 +343,25 @@
     background: var(--wine-bright); color:#fff; font-size:10.5px; font-weight:700;
     letter-spacing:0.05em; padding:3px 7px; border-radius:4px;
   }
+  .badge-trending{
+    position:absolute; top:8px; right:8px; z-index:2;
+    background: linear-gradient(90deg, #ff9f43, var(--wine-bright)); color:#fff; font-size:10.5px; font-weight:700;
+    letter-spacing:0.03em; padding:3px 8px; border-radius:4px;
+  }
+  .card-thumb{ position:relative; }
+  .card-preview-frame{ position:absolute; inset:0; width:100%; height:100%; border:0; z-index:3; background:#000; }
+  .coming-soon-card{
+    flex: 0 0 240px; border-radius:8px; overflow:hidden; border:1px dashed var(--line);
+    background: var(--surface);
+  }
+  .coming-soon-card .cs-poster{
+    width:100%; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(135deg, rgba(216,171,92,0.18), rgba(10,10,13,0.9));
+    color: var(--gold); font-family:'Bebas Neue', sans-serif; font-size:15px; letter-spacing:0.06em;
+  }
+  .coming-soon-card .cs-info{ padding:10px 12px 14px; }
+  .coming-soon-card .cs-info h3{ font-size:14px; font-weight:600; margin-bottom:3px; }
+  .coming-soon-card .cs-info p{ font-size:11.5px; color: var(--text-dim); }
   .card-match{ color:#6fcf7a; font-size:12px; font-weight:600; }
   .card-info .card-match{ display:block; }
   .card .card-fallback{
@@ -410,7 +454,7 @@
   #anime-detail-screen .detail-desc{ color:#e9cdd8; }
   #anime-detail-screen .detail-meta{ color:#e9cdd8; }
   #anime-detail-screen .detail-back{ z-index:20; }
-  #anime-detail-screen .detail-video{ position:relative; z-index:2; }
+  #anime-detail-screen .detail-video:not(.theater){ position:relative; z-index:2; }
 
 
   @media (max-width: 720px){
@@ -434,10 +478,24 @@
     transition: max-height .25s ease;
   }
   .detail-video.theater{
-    position:fixed; inset:0; z-index:500;
+    position:fixed !important; inset:0; z-index:500;
     width:100vw; height:100vh; max-height:none; aspect-ratio:unset;
   }
   body.video-expanded{ overflow:hidden; }
+
+  /* di HP posisi tegak, putar video jadi landscape (kayak YouTube) biar nonton lebih enak */
+  @media (max-width: 720px) and (orientation: portrait){
+    .detail-video.theater{
+      position:fixed !important;
+      inset:auto; top:50%; left:50%;
+      width:100vh; height:100vw;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
+    .detail-video.theater .expand-btn{
+      transform: rotate(-90deg);
+    }
+  }
   .detail-video iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
   .expand-btn{
     position:absolute; top:14px; right:14px; z-index:6;
@@ -551,7 +609,7 @@
           <div class="luxxor-logo" style="font-size:22px;">LU<span class="lx-x">X</span>OR</div>
         </div>
         <div class="nav-right">
-          <span class="user-chip">Anggota: <strong id="user-label"></strong></span>
+          <span class="user-chip" id="stats-trigger" title="Lihat statistik nontonmu">Anggota: <strong id="user-label"></strong></span>
           <button class="btn-logout" id="logout-btn">Keluar</button>
         </div>
       </div>
@@ -569,6 +627,14 @@
         </ul>
       </div>
     </nav>
+
+    <div class="dropdown-panel" id="stats-panel">
+      <h3>Statistikmu</h3>
+      <div class="stat-row"><span>Judul ditonton</span><strong id="stat-watched">0</strong></div>
+      <div class="stat-row"><span>Tersimpan di Daftarku</span><strong id="stat-mylist">0</strong></div>
+      <div class="stat-row"><span>Estimasi jam nonton</span><strong id="stat-hours">0 jam</strong></div>
+      <div class="achievement-line" id="stat-achievement"></div>
+    </div>
 
     <div id="home-view">
       <div class="hero" id="hero">
@@ -650,6 +716,7 @@
       <p class="detail-desc" id="anime-detail-desc"></p>
       <div class="detail-actions">
         <button class="btn-info" id="anime-mylist-btn">+ Tambah ke Daftarku</button>
+        <button class="btn-info" id="anime-share-btn">Bagikan</button>
       </div>
     </div>
   </section>  <section id="detail-screen">
@@ -668,6 +735,7 @@
       <p class="detail-desc" id="detail-desc"></p>
       <div class="detail-actions">
         <button class="btn-info" id="mylist-btn">+ Tambah ke Daftarku</button>
+        <button class="btn-info" id="share-btn">Bagikan</button>
       </div>
     </div>
     <div class="row" id="detail-related-wrap">
@@ -971,15 +1039,89 @@
     return e.type === "anime" ? animeById(e.id) : byId(e.id);
   }
 
+  // ---------- TOAST NOTIFIKASI ----------
+  function showToast(message) {
+    const wrap = document.getElementById("toast-wrap");
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = message;
+    wrap.appendChild(t);
+    requestAnimationFrame(() => t.classList.add("show"));
+    setTimeout(() => {
+      t.classList.remove("show");
+      setTimeout(() => t.remove(), 300);
+    }, 3200);
+  }
+
+  // ---------- PENCAPAIAN NONTON (achievement) ----------
+  const ACHIEVEMENT_MILESTONES = [3, 5, 10, 20, 30, 50];
+  function recordWatchHistory(id, type) {
+    const watched = safeGetJSON("luxxor_watched_all");
+    const key = type + ":" + id;
+    if (!watched.includes(key)) {
+      watched.push(key);
+      safeSetJSON("luxxor_watched_all", watched);
+      if (ACHIEVEMENT_MILESTONES.includes(watched.length)) {
+        showToast("Pencapaian baru: sudah nonton " + watched.length + " judul di LUXXOR.");
+      }
+    }
+    return watched.length;
+  }
+
+  // ---------- TRENDING & SEGERA HADIR (kurasi manual) ----------
+  const TRENDING_IDS = ["horid-9", "komid-1", "anime-21", "anime-32", "anime-29", "notld"];
+  function isTrending(id) { return TRENDING_IDS.includes(id); }
+  const COMING_SOON = [
+    { title: "One Piece: Egghead Arc", note: "Segera — anime, kategori Aksi & Petualangan" },
+    { title: "Vina: Sebelum 7 Hari — Bagian 2", note: "Segera — film, kategori Horor Indonesia" },
+    { title: "Solo Leveling Season 2", note: "Segera — anime, kategori Aksi & Fantasi" },
+  ];
+
+  // ---------- PRATINJAU TRAILER SAAT HOVER ----------
+  function attachHoverPreview(card, videoId) {
+    if (!videoId) return;
+    let timer = null;
+    const thumbWrap = card.querySelector(".card-thumb");
+    if (!thumbWrap) return;
+    card.addEventListener("mouseenter", () => {
+      timer = setTimeout(() => {
+        const iframe = document.createElement("iframe");
+        iframe.className = "card-preview-frame";
+        iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0`;
+        iframe.allow = "autoplay";
+        thumbWrap.appendChild(iframe);
+      }, 1100);
+    });
+    card.addEventListener("mouseleave", () => {
+      clearTimeout(timer);
+      const frame = thumbWrap.querySelector(".card-preview-frame");
+      if (frame) frame.remove();
+    });
+  }
+
+  // ---------- BAGIKAN JUDUL ----------
+  function shareTitle(title) {
+    const text = `Aku lagi nonton "${title}" di LUXXOR.`;
+    if (navigator.share) {
+      navigator.share({ title: "LUXXOR", text }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast("Disalin ke clipboard — tinggal tempel di mana aja!"));
+    } else {
+      showToast(text);
+    }
+  }
+
   // ---------- KARTU (dipakai bareng: baris kategori, terkait, pencarian genre, dll) ----------
   function createMovieCard(m) {
     const card = document.createElement("div");
     card.className = "card";
-    const badge = m.year >= 2024 ? `<span class="badge-new">BARU</span>` : "";
+    const badge = m.year >= 2024 ? `<span class="badge-new">BARU</span>` : (isTrending(m.id) ? `<span class="badge-trending">TRENDING</span>` : "");
     card.innerHTML = `
-      ${badge}
-      <img src="${thumb(m)}" alt="${m.title}" loading="lazy">
-      <div class="card-play"><div class="circle">▶</div></div>
+      <div class="card-thumb">
+        ${badge}
+        <img src="${thumb(m)}" alt="${m.title}" loading="lazy">
+        <div class="card-play"><div class="circle">▶</div></div>
+      </div>
       <div class="card-info">
         <h3>${m.title}</h3>
         <p>${m.year} · ${m.genre} · ${durationLabel(m)}</p>
@@ -987,6 +1129,7 @@
       </div>
     `;
     card.addEventListener("click", () => openDetail(m.id));
+    attachHoverPreview(card, m.youtubeId);
     return card;
   }
   function createAnimeCard(a) {
@@ -995,11 +1138,13 @@
     const [c1, c2] = animeAccent(a);
     card.style.setProperty("--accent-a", c1);
     card.style.setProperty("--accent-b", c2);
-    const badge = a.year >= 2024 ? `<span class="badge-new">BARU</span>` : "";
+    const badge = a.year >= 2024 ? `<span class="badge-new">BARU</span>` : (isTrending(a.id) ? `<span class="badge-trending">TRENDING</span>` : "");
     card.innerHTML = `
-      ${badge}
-      ${animeThumbHTML(a)}
-      <div class="card-play"><div class="circle">▶</div></div>
+      <div class="card-thumb">
+        ${badge}
+        ${animeThumbHTML(a)}
+        <div class="card-play"><div class="circle">▶</div></div>
+      </div>
       <div class="card-info">
         <h3>${a.title}</h3>
         <p>${a.year} · ${a.genre} · ${a.episodeCount} Episode</p>
@@ -1007,6 +1152,7 @@
       </div>
     `;
     card.addEventListener("click", () => openAnimeDetail(a.id));
+    attachHoverPreview(card, a.coverVideoId);
     return card;
   }
   function cardFor(item) {
@@ -1026,7 +1172,23 @@
     return section;
   }
 
-  // ---------- BARIS DINAMIS: LANJUTKAN MENONTON & DAFTARKU ----------
+  // ---------- BARIS DINAMIS: LANJUTKAN MENONTON, DAFTARKU, TRENDING, SEGERA HADIR ----------
+  function buildComingSoonRow() {
+    const section = document.createElement("div");
+    section.className = "row";
+    section.innerHTML = `<div class="row-head"><h2>Segera Hadir</h2><span>${COMING_SOON.length} judul</span></div><div class="row-track"></div>`;
+    const track = section.querySelector(".row-track");
+    COMING_SOON.forEach(cs => {
+      const card = document.createElement("div");
+      card.className = "coming-soon-card";
+      card.innerHTML = `
+        <div class="cs-poster">SEGERA HADIR</div>
+        <div class="cs-info"><h3>${cs.title}</h3><p>${cs.note}</p></div>
+      `;
+      track.appendChild(card);
+    });
+    return section;
+  }
   function renderDynamicRows() {
     const wrap = document.getElementById("dynamic-rows");
     wrap.innerHTML = "";
@@ -1034,6 +1196,9 @@
     if (cont.length) wrap.appendChild(buildRow("Lanjutkan Menonton", cont, { special: true }));
     const mylist = safeGetJSON("luxxor_mylist").map(resolveEntry).filter(Boolean);
     if (mylist.length) wrap.appendChild(buildRow("Daftarku", mylist, { special: true }));
+    const trending = TRENDING_IDS.map(id => byId(id) || animeById(id)).filter(Boolean);
+    if (trending.length) wrap.appendChild(buildRow("Trending Minggu Ini", trending, { special: true }));
+    wrap.appendChild(buildComingSoonRow());
   }
 
   // ---------- RENDER ROWS ----------
@@ -1156,6 +1321,36 @@
   navHome.addEventListener("click", showHomeView);
   navAnime.addEventListener("click", showAnimeView);
 
+  // ---------- PANEL STATISTIK ----------
+  const statsPanel = document.getElementById("stats-panel");
+  function closeAllPanels() { statsPanel.classList.remove("open"); }
+
+  document.getElementById("stats-trigger").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = !statsPanel.classList.contains("open");
+    closeAllPanels();
+    if (!willOpen) return;
+    const watched = safeGetJSON("luxxor_watched_all");
+    const mylistCount = safeGetJSON("luxxor_mylist").length;
+    let minutes = 0;
+    watched.forEach(key => {
+      const [type, id] = key.split(":");
+      const item = type === "anime" ? animeById(id) : byId(id);
+      if (!item) return;
+      minutes += item.duration || (item.episodeCount ? item.episodeCount * 24 : 90);
+    });
+    document.getElementById("stat-watched").textContent = watched.length;
+    document.getElementById("stat-mylist").textContent = mylistCount;
+    document.getElementById("stat-hours").textContent = Math.round(minutes / 60) + " jam";
+    const nextMilestone = ACHIEVEMENT_MILESTONES.find(m => m > watched.length);
+    document.getElementById("stat-achievement").textContent = nextMilestone
+      ? `${nextMilestone - watched.length} judul lagi menuju pencapaian berikutnya.`
+      : "Semua pencapaian sudah tercapai.";
+    statsPanel.classList.add("open");
+  });
+
+  document.addEventListener("click", closeAllPanels);
+
   // ---------- RENDER GRID ANIME ----------
   const animeGrid = document.getElementById("anime-grid");
   const animeCount = document.getElementById("anime-count");
@@ -1222,6 +1417,8 @@
 
     updateMyListBtn(mylistBtn, m.id, "movie");
     saveContinueEntry(m.id, "movie");
+    recordWatchHistory(m.id, "movie");
+    document.getElementById("share-btn").onclick = () => shareTitle(m.title);
 
     // isi baris "Judul Serupa": film genre sama dulu, sisanya diisi film lain
     const related = MOVIES.filter(x => x.id !== m.id && x.genre === m.genre);
@@ -1271,6 +1468,8 @@
 
     updateMyListBtn(animeMylistBtn, a.id, "anime");
     saveContinueEntry(a.id, "anime");
+    recordWatchHistory(a.id, "anime");
+    document.getElementById("anime-share-btn").onclick = () => shareTitle(a.title);
 
     appMain.style.display = "none";
     animeDetailScreen.style.display = "block";
@@ -1331,5 +1530,6 @@
     }
   });
 </script>
+  <div id="toast-wrap"></div>
 </body>
 </html>
